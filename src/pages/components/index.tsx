@@ -132,7 +132,7 @@ export default function Index(){
       }
 
       { tabs[4].active && (
-          <Accordion />
+          <Accordion datalist={[]} />
         )
       }
 
