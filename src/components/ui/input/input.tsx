@@ -9,16 +9,22 @@ import { InputMultipleFileDrop } from "./file-multiple-drop";
 const input = cva("", {
   variants: {
     variant: {
-      primary: "input py-2.5 px-2.5",
-      disabled: "input-disabled py-2.5 px-2.5",
+      primary: "input w-full",
+      disabled: "input-disabled",
     },
     disabled: {
       false: null,
       true: ['cursor-not-allowed'],
     },
+    size: {
+      large: "text-regular py-[8px] px-[12px] rounded-[10px] gap-[6px]",
+      medium: "text-regular py-[6px] px-[12px] rounded-[10px] gap-[6px]",
+      small: "text-regular py-[5px] px-[10px] rounded-[10px] gap-[6px]",
+    }
   },
   defaultVariants: {
     variant: "primary",
+    size: "large",
     disabled: false
   }
 })
@@ -26,6 +32,7 @@ const input = cva("", {
 type CustomInputProps = {
   label?: string
   icon?: React.ReactNode
+  error?: string
 }
 type InputProps = VariantProps<typeof input>;
 type InputComponentProps = React.DetailedHTMLProps<React.InputHTMLAttributes<HTMLInputElement>, HTMLInputElement> & InputProps & CustomInputProps
@@ -75,6 +82,7 @@ function Input({
   variant,
   type,
   icon,
+  error,
   ...props
 }: InputComponentProps){
   const [showPassword, setShowPassword] = React.useState(false);
@@ -85,7 +93,7 @@ function Input({
   const clsnm = input({ 
     variant, 
     disabled, 
-    className: cn(className, icon && "pl-9", isTypePassword && "pr-11", typeFile && "file:bg-primary file:text-white file:py-[7px] file:px-[10px] file:rounded-[10px] file:mr-[17px] file:cursor-pointer hover:file:opacity-95 cursor-pointer transition-all", "dark:text-white")
+    className: cn(icon && "pl-9", isTypePassword && "pr-11", typeFile && "file:bg-primary file:text-white file:py-[7px] file:px-[10px] file:rounded-[10px] file:mr-[17px] file:cursor-pointer hover:file:opacity-95 cursor-pointer transition-all", "dark:text-white", className)
   })
 
   if(type === "color"){
@@ -249,7 +257,7 @@ function Input({
         <input
           id={id}
           type={typeValue}
-          className={clsnm}
+          className={cn(clsnm)}
           disabled={disabled || undefined}
           {...props}
         />
@@ -265,6 +273,7 @@ function Input({
           )
         }
       </div>
+      {error ? <p className="text-xs text-red-500 mt-1">{error}</p> : null}
     </label>
   )
 }
