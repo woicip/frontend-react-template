@@ -34,5 +34,5 @@ export function useContextDropdown(){
     })
   }
 
-  return { open, ref, subRef, openDropdown, closeDropdown }
+  return { open, ref, subRef, setOpen, openDropdown, closeDropdown }
 }
