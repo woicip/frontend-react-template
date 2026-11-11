@@ -1,12 +1,14 @@
 import dayjs from "dayjs";
 import { cn } from "@/utils/cn";
+import { MONTHS } from "@/constants/date";
 import { twMerge } from "tailwind-merge";
+import { useMergedRef } from "@/utils/merge-ref";
 import { Button } from "../button/button";
 import { useContextDropdown } from "@/hooks/use-context-dropdown";
-import { CalendarIcon, ChevronLeftIcon, ChevronRightIcon } from "lucide-react";
+import { CalendarIcon, ChevronLeftIcon, ChevronRightIcon, XIcon } from "lucide-react";
 import { useMemo, useRef, useState, type ButtonHTMLAttributes, type DetailedHTMLProps } from "react";
 import { DropdownButton, type DropdownOptionValue } from "@/components/ui/button/dropdown-button";
-import { MONTHS } from "@/constants/date";
+import { autoUpdate, flip, offset, shift, useClick, useDismiss, useFloating, useInteractions } from "@floating-ui/react";
 
 interface DateItemProps {
   date?: Date;
@@ -31,6 +33,7 @@ interface DatePickerProps {
   dateRange?: boolean
   startDate?: Date | undefined;
   endDate?: Date | undefined;
+  datePickerClassName?: string;
   onChange?: (date: Date) => void;
   onRangeChange?: (props: { startDate: Date | undefined, endDate: Date | undefined }) => void;
 }
@@ -39,11 +42,12 @@ interface SingleDatePickerProps {
   date?: Date;
   format?: string;
   className?: string;
+  datePickerClassName?: string;
   onChange?: (date: Date) => void;
 }
 
 interface DateRangePickerProps extends DatePickerProps {
-  
+
 }
 
 interface MonthPickerProps {
@@ -89,11 +93,11 @@ const getNextDate = () => {
   return dt;
 }
 
-function DateItem({ 
+function DateItem({
   date,
-  isHoliday = false, 
-  isCurrentMonth = true, 
-  isSelectedDate, 
+  isHoliday = false,
+  isCurrentMonth = true,
+  isSelectedDate,
   isSelectedStart,
   isSelectedEnd,
   startDate,
@@ -103,11 +107,11 @@ function DateItem({
   hide,
   onChange,
   onThresholdChange,
-}: DateItemProps){
+}: DateItemProps) {
   const ref = useRef<HTMLDivElement>(null);
-  if(hide) return <div></div>
+  if (hide) return <div></div>
   return (
-    <div 
+    <div
       ref={ref}
       className={cn(
         "w-[38px] h-[38px] flex items-center justify-center text-[15px] cursor-pointer text-center rounded-lg",
@@ -127,13 +131,13 @@ function DateItem({
   )
 }
 
-function YearPicker(props: YearPickerProps){
+function YearPicker(props: YearPickerProps) {
   const [yearSelected, setYearSelected] = useState(new Date().getFullYear());
   const { open, ref, subRef: dropdownRef, openDropdown, closeDropdown } = useContextDropdown();
 
   const ButtonPagination = (props: DetailedHTMLProps<ButtonHTMLAttributes<HTMLButtonElement>, HTMLButtonElement>) => (
-    <button 
-      type="button" 
+    <button
+      type="button"
       className="w-[32px] h-[32px] p-[5px] dark:bg-dark-natural-gradient-2 rounded-[10px] flex items-center justify-center border border-black/10 dark:border-dark-border cursor-pointer hover:bg-black/3 hover:dark:bg-white/5"
       {...props}
     >
@@ -145,7 +149,7 @@ function YearPicker(props: YearPickerProps){
     props.onChangeYear(year);
     closeDropdown();
   }
-  
+
   const YEARS = useMemo(() => {
     const range = 10;
     const offset = 1;
@@ -171,17 +175,17 @@ function YearPicker(props: YearPickerProps){
       >
         {props.year || "-"}
       </button>
-      
-      { open && 
-        <div 
-          ref={dropdownRef} 
+
+      {open &&
+        <div
+          ref={dropdownRef}
           className="w-[230px] flex flex-col gap-[10px] bg-natural-gradient dark:bg-dark-natural-gradient border border-black/10 dark:border-dark-border py-[10px] px-[11px] rounded-[8px] absolute right-0 top-[38px] shadow-primary z-10 origin-top-right"
         >
           <div className="flex items-center justify-between">
             <ButtonPagination onClick={onPrevYear}>
               <ChevronLeftIcon width={18} height={18} />
             </ButtonPagination>
-            <span className="whitespace-nowrap font-semibold">{YEARS[0]} - {YEARS[YEARS.length-1]}</span>
+            <span className="whitespace-nowrap font-semibold">{YEARS[0]} - {YEARS[YEARS.length - 1]}</span>
             <ButtonPagination onClick={onNextYear}>
               <ChevronRightIcon width={18} height={18} />
             </ButtonPagination>
@@ -207,7 +211,7 @@ function YearPicker(props: YearPickerProps){
   )
 }
 
-function MonthPicker(props: MonthPickerProps){
+function MonthPicker(props: MonthPickerProps) {
   const onPrevMonth = () => {
     props.onChangeMonth(MONTHS[props.month - 1 < 0 ? 11 : props.month - 1])
   }
@@ -218,8 +222,8 @@ function MonthPicker(props: MonthPickerProps){
 
   return (
     <div className="flex items-center">
-      <button 
-        type="button" 
+      <button
+        type="button"
         className="hover:bg-black/5 hover:dark:bg-white/5 p-[7px] rounded-[10px] flex items-center justify-center cursor-pointer"
         onClick={onPrevMonth}
       >
@@ -238,8 +242,8 @@ function MonthPicker(props: MonthPickerProps){
           </button>
         )}
       />
-      <button 
-        type="button" 
+      <button
+        type="button"
         className="hover:bg-black/5 hover:dark:bg-white/5 p-[7px] rounded-[10px] flex items-center justify-center cursor-pointer"
         onClick={onNextMonth}
       >
@@ -249,13 +253,13 @@ function MonthPicker(props: MonthPickerProps){
   )
 }
 
-function useCalendarCells(year: number, month: number){
+function useCalendarCells(year: number, month: number) {
   const getBeforeDates = useMemo(() => {
     const firstDay = getFirstDayOfMonth(year, month);
     const daysInPrevMonth = new Date(year, month, 0).getDate();
     const cells = [];
 
-    for (let i = 0; i < firstDay; i++){
+    for (let i = 0; i < firstDay; i++) {
       const day = daysInPrevMonth - firstDay + 1 + i;
       const data = { isCurrentMonth: false, isHoliday: false, date: new Date(year, month - 1, day) }
       cells.push(data);
@@ -271,7 +275,7 @@ function useCalendarCells(year: number, month: number){
       .map((_, i) => ({
         isCurrentMonth: true,
         isHoliday: false,
-        date: new Date(year, month, (i+1))
+        date: new Date(year, month, (i + 1))
       }))
     return dates
   }, [month, year])
@@ -280,14 +284,14 @@ function useCalendarCells(year: number, month: number){
     const firstDay = getFirstDayOfMonth(year, month);
     const daysInMonth = getDaysInMonth(year, month);
     const cellsLength = getBeforeDates.length + dates.length;
-    
+
     const cells = [];
 
     const totalCells = cellsLength % 7 === 0 ? cellsLength : cellsLength + (7 - cellsLength % 7);
 
     const trailing = totalCells - firstDay - daysInMonth;
-    for (let i = 1; i <= trailing; i++){
-      const data = { isCurrentMonth: false, isHoliday: false, date: new Date(year, month+1, i) }
+    for (let i = 1; i <= trailing; i++) {
+      const data = { isCurrentMonth: false, isHoliday: false, date: new Date(year, month + 1, i) }
       cells.push(data);
     }
 
@@ -303,15 +307,41 @@ function useCalendarCells(year: number, month: number){
   }
 }
 
-function SingleDatePicker(props: SingleDatePickerProps){
+function SingleDatePicker(props: SingleDatePickerProps) {
   const [month, setMonth] = useState<number>(CURR_MONTH);
   const [year, setYear] = useState<number>(CURR_YEAR);
+  const { cells } = useCalendarCells(year, month);
 
-  const dt = props.date
+  const dt = props.date;
   dt?.setHours(0, 0, 0, 0);
   const [selectedDate, setSelecteDate] = useState(dt);
 
-  const { cells } = useCalendarCells(year, month);
+  const {
+    ref,
+    open,
+    setOpen,
+    closeDropdown,
+    subRef: dropdownRef,
+  } = useContextDropdown();
+
+  const { refs, floatingStyles, context } = useFloating({
+    open,
+    onOpenChange: setOpen,
+    whileElementsMounted: autoUpdate,
+    middleware: [offset(8), flip(), shift()]
+  })
+
+  const refinedFloatingStyles = useMemo(() => {
+    if (floatingStyles.transform) {
+      return { ...floatingStyles, transform: 'translate(0px, -304px)' };
+    } else return floatingStyles;
+  }, [floatingStyles])
+
+  const click = useClick(context);
+  const dismiss = useDismiss(context);
+
+  const { getFloatingProps } = useInteractions([click, dismiss]);
+  const mergedRefs = useMergedRef<HTMLDivElement>(dropdownRef, refs.setFloating);
 
   const onChangeMonth = (month: DropdownOptionValue) => {
     const MONTH = MONTHS.findIndex((item) => item.value === month.value);
@@ -323,25 +353,40 @@ function SingleDatePicker(props: SingleDatePickerProps){
   }
 
   const onChange = (date: Date) => {
-    setSelecteDate(date)
+    setSelecteDate(date);
+    props.onChange?.(date);
+    closeDropdown();
   }
 
-  const { open, ref, subRef } = useContextDropdown();
-
   return (
-    <div ref={ref} className={cn("w-[280px] flex flex-col gap-2 relative", props.className)}>
-      <Button type="button" variant={"secondary"} className="w-full flex items-start justify-start rounded-xl">
-        <div className="w-full flex items-center justify-end gap-2">
-          <CalendarIcon width={18} height={18} />
-          <span>
-            {dayjs(selectedDate).format(props.format || 'DD MMM YYYY')}
-          </span>
-        </div>
-      </Button>
+    <div ref={ref}>
+      <div
+        ref={refs.setReference}
+        className={cn("w-[280px] flex flex-col gap-2 relative", props.className)}
+      >
+        <Button
+          type="button"
+          variant={"secondary"}
+          className="w-full flex items-start justify-start rounded-[10px]"
+        >
+          <div className="w-full flex items-center justify-end gap-2">
+            <CalendarIcon width={18} height={18} />
+            <span>
+              {dayjs(selectedDate).format(props.format || 'DD MMM YYYY')}
+            </span>
+          </div>
+        </Button>
 
-      { open ? (
-          <div ref={subRef} className="w-[280px] rounded-[10px] bg-natural-gradient dark:bg-dark-natural-gradient border border-black/10 dark:border-dark-border shadow-primary origin-top-left absolute top-[45px] z-10">
-            <div className="pt-[10px] px-[10px] border-b border-black/10 dark:border-dark-border">
+        {open ? (
+          <div
+            {...getFloatingProps()}
+            ref={mergedRefs}
+            style={refinedFloatingStyles}
+            className={cn("w-[280px] rounded-[10px] bg-natural-gradient dark:bg-dark-natural-gradient border border-black/10 dark:border-dark-border shadow-primary origin-top-left absolute top-[45px] left-[0px] z-10", props.datePickerClassName)}
+          >
+            <div
+              className="pt-[10px] px-[10px] border-b border-black/10 dark:border-dark-border"
+            >
               <div className="flex items-center justify-between relative">
                 <MonthPicker month={month} onChangeMonth={onChangeMonth} />
                 <YearPicker year={year} onChangeYear={onChangeYear} />
@@ -359,7 +404,7 @@ function SingleDatePicker(props: SingleDatePickerProps){
             <div className="p-[10px] grid grid-cols-7 gap-0">
               {
                 cells.map((item) => (
-                  <DateItem 
+                  <DateItem
                     key={item.date.getTime()}
                     date={item.date}
                     isCurrentMonth={item.isCurrentMonth}
@@ -374,12 +419,13 @@ function SingleDatePicker(props: SingleDatePickerProps){
             </div>
           </div>
         ) : (null)
-      }
+        }
+      </div>
     </div>
   )
 }
 
-function DateRangePicker(props: DateRangePickerProps){
+function DateRangePicker(props: DateRangePickerProps) {
   const { open, ref, subRef } = useContextDropdown();
 
   const [firstMonth, setFirstMonth] = useState<Date>(getCurrentDate());
@@ -387,7 +433,7 @@ function DateRangePicker(props: DateRangePickerProps){
 
   const [selectedStartDate, setSelectedStartDate] = useState<Date | undefined>(undefined);
   const [selectedEndDate, setSelectedEndDate] = useState<Date | undefined>(undefined);
-  const [threshold, setThreshold] = useState<Date|undefined>(undefined);
+  const [threshold, setThreshold] = useState<Date | undefined>(undefined);
 
   const { cells: startCells } = useCalendarCells(firstMonth?.getFullYear(), firstMonth?.getMonth());
   const { cells: endCells } = useCalendarCells(secondMonth?.getFullYear(), secondMonth?.getMonth());
@@ -401,8 +447,8 @@ function DateRangePicker(props: DateRangePickerProps){
   }
 
   const onChangeEnd = (date: Date | undefined) => {
-    if(!date) setSelectedEndDate(undefined);
-    if(date! < selectedStartDate!){
+    if (!date) setSelectedEndDate(undefined);
+    if (date! < selectedStartDate!) {
       setSelectedStartDate(date);
       setSelectedEndDate(undefined);
       return;
@@ -411,21 +457,30 @@ function DateRangePicker(props: DateRangePickerProps){
   }
 
   const onChange = (date: Date) => {
-    if(!selectedStartDate && !selectedEndDate){
+    if (!selectedStartDate && !selectedEndDate) {
       onChangeStart(date);
+      props.onRangeChange?.({ startDate: date, endDate: undefined });
       return
     }
 
-    if(selectedStartDate && !selectedEndDate){
+    if (selectedStartDate && !selectedEndDate) {
       onChangeEnd(date)
+      props.onRangeChange?.({ startDate: selectedStartDate, endDate: date });
       return
     }
 
-    if(!!selectedStartDate && !!selectedEndDate){
+    if (!!selectedStartDate && !!selectedEndDate) {
       onChangeStart(date);
       onChangeEnd(undefined);
+      props.onRangeChange?.({ startDate: date, endDate: undefined });
       return
     }
+  }
+
+  const onClear = () => {
+    setSelectedStartDate(undefined);
+    setSelectedEndDate(undefined);
+    props.onRangeChange?.({ startDate: undefined, endDate: undefined });
   }
 
   const onPrevMonth = () => {
@@ -454,7 +509,7 @@ function DateRangePicker(props: DateRangePickerProps){
         <div className="w-full flex items-center justify-end gap-2">
           <CalendarIcon width={18} height={18} />
           <div className="whitespace-nowrap">
-            {selectedStartDate ? dayjs(selectedStartDate).format(props.format || 'DD MMM YYYY') : 'Select Date'}
+            {selectedStartDate ? dayjs(selectedStartDate).format(props.format || 'DD MMM YYYY') : 'Start Date'}
           </div>
         </div>
 
@@ -463,9 +518,17 @@ function DateRangePicker(props: DateRangePickerProps){
         <div className="w-full flex items-center justify-end gap-2">
           <CalendarIcon width={18} height={18} />
           <div className="whitespace-nowrap">
-            {selectedEndDate ? dayjs(selectedEndDate).format(props.format || 'DD MMM YYYY') : 'Select Date'}
+            {selectedEndDate ? dayjs(selectedEndDate).format(props.format || 'DD MMM YYYY') : 'End Date'}
           </div>
         </div>
+
+        {
+          selectedStartDate && selectedEndDate && (
+            <div className="pl-[5px]" onClick={onClear}>
+              <XIcon size={16} />
+            </div>
+          )
+        }
       </Button>
 
       {
@@ -474,17 +537,17 @@ function DateRangePicker(props: DateRangePickerProps){
             <div className="flex items-start">
               <div>
                 <div className="py-[10px] pb-[0px] px-[20px] flex items-center justify-between">
-                  <button 
-                    type="button" 
-                    className="p-[6px] cursor-pointer border border-transparent hover:border-black/10 dark:hover:border-white/10 rounded-[8px] transition-all hover:bg-black/5 hover:dark:bg-white/5" 
+                  <button
+                    type="button"
+                    className="p-[6px] cursor-pointer border border-transparent hover:border-black/10 dark:hover:border-white/10 rounded-[8px] transition-all hover:bg-black/5 hover:dark:bg-white/5"
                     onClick={onPrevMonth}
                   >
                     <ChevronLeftIcon width={20} height={20} />
                   </button>
                   <p>{MONTHS[firstMonth?.getMonth()!]?.label} {firstMonth?.getFullYear()!}</p>
-                  <div  className="pl-[30px]"></div>
+                  <div className="pl-[30px]"></div>
                 </div>
-                
+
                 <div className="px-[10px] border-b border-black/10 dark:border-dark-border">
                   <div className="grid grid-cols-7 gap-0">
                     {
@@ -498,7 +561,7 @@ function DateRangePicker(props: DateRangePickerProps){
                 <div className="p-[10px] grid grid-cols-7 gap-0">
                   {
                     startCells.map((item) => (
-                      <DateItem 
+                      <DateItem
                         key={item.date.getTime()}
                         date={item.date}
                         hide={!item.isCurrentMonth}
@@ -521,10 +584,10 @@ function DateRangePicker(props: DateRangePickerProps){
 
               <div>
                 <div className="py-[10px] pb-[0px] px-[20px] flex items-center justify-between">
-                  <div  className="pl-[30px]"></div>
+                  <div className="pl-[30px]"></div>
                   <p>{MONTHS[secondMonth?.getMonth()!]?.label} {secondMonth?.getFullYear()!}</p>
-                  <button 
-                    type="button" 
+                  <button
+                    type="button"
                     className="p-[6px] cursor-pointer border border-transparent hover:border-black/10 dark:hover:border-white/10 rounded-[8px] transition-all hover:bg-black/5 hover:dark:bg-white/5"
                     onClick={onNextMonth}
                   >
@@ -545,7 +608,7 @@ function DateRangePicker(props: DateRangePickerProps){
                 <div className="p-[10px] grid grid-cols-7 gap-0">
                   {
                     endCells.map((item) => (
-                      <DateItem 
+                      <DateItem
                         key={item.date.getTime()}
                         date={item.date}
                         hide={!item.isCurrentMonth}
@@ -573,8 +636,8 @@ function DateRangePicker(props: DateRangePickerProps){
   )
 }
 
-export function DatePicker({ dateRange, ...props }: DatePickerProps){
-  if(dateRange){
+export function DatePicker({ dateRange, ...props }: DatePickerProps) {
+  if (dateRange) {
     return <DateRangePicker {...props} />
   } else {
     return <SingleDatePicker {...props} />
