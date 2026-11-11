@@ -7,6 +7,10 @@ type AccordionItemProps = {
   content: string;
 }
 
+export interface AccordionProps {
+  datalist: AccordionItemProps[]
+}
+
 function AccordionItem(props: AccordionItemProps){
   const [open, setOpen] = useState(false);
   const panelRef = useRef<HTMLDivElement>(null);
@@ -51,29 +55,10 @@ function AccordionItem(props: AccordionItemProps){
   )
 }
 
-export function Accordion(){
-  const data = [
-    {
-      title: "What makes this product different from competitors?",
-      content: "It depends."
-    },
-    {
-      title: "How long does setup take?",
-      content: "It depends."
-    },
-    {
-      title: "Can I integrate this with my existing tools?",
-      content: "It depends."
-    },
-    {
-      title: "What's included in the free plan?",
-      content: "It depends."
-    },
-  ]
-
+export function Accordion(props: AccordionProps){
   return (
     <div className="accordion">
-      { data.map((item) => (
+      { props.datalist.map((item) => (
           <AccordionItem 
             title={item.title} 
             content={item.content} 
