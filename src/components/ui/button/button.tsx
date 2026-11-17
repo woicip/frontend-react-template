@@ -34,9 +34,37 @@ type CustomInputProps = {
   loading?: boolean;
   innerClassname?: string;
 }
+
+/**
+ * Establishing a visual button hierarchy.
+ * Use 'secondary' for actions within tables or cards to avoid visual clutter.
+ * @default variant: "primary"
+ * disabled: false
+ * size: large
+ */
 type InputProps = VariantProps<typeof button>;
 type ButtonComponentProps = React.DetailedHTMLProps<React.ButtonHTMLAttributes<HTMLButtonElement>, HTMLButtonElement> & InputProps & CustomInputProps
 
+/**
+ * A basic button component that supports a loading state and keyboard accessibility.
+ *
+ * @example
+ * <Button variant="primary" loading={isDeleting} onClick={handleSave}>
+ *   Save
+ * </Button>
+ * 
+ * <Button variant="secondary" onClick={handleBack}>
+ *   Back
+ * </Button>
+ * 
+ * <Button variant="danger" loading={isDeleting} onClick={handleDelete}>
+ *   Delete
+ * </Button>
+ * 
+ * <Button dropdown variant="secondary" onClick={handleDelete}>
+ *   Dropdown
+ * </Button>
+ */
 function Button({
   className,
   disabled,
