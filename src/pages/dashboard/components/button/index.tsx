@@ -46,19 +46,18 @@ export default function Index(){
       <div>
         <DropdownButton
           className="w-[250px]"
+          value={value?.value}
           options={[
             { label: "This Week", value: "this_week" },
             { label: "Last Week", value: "last_week" },
             { label: "This Month", value: "this_month" },
             { label: "Last Month", value: "last_month" },
             { label: "This Year", value: "this_year" },
-          { label: "Last Year", value: "last_year" },
+            { label: "Last Year", value: "last_year" },
           ]}
-          onChange={(option) => {
-            setValue(option);
-          }}
+          onChange={(option) => setValue(option)}
         >
-          {value?.label || "Filter by date"}
+          {value?.label}
         </DropdownButton>
       </div>
       
