@@ -1,26 +1,34 @@
 import { useRef, useState } from "react";
 import useOutsideClick from "./use-outside-click";
 
-export function useContextDropdown(){
+/**
+ * useContextDropdown for handling open & close dropdown state
+ * 
+ * - Handle close dropdown when click outside of the target DOM
+ * - Handle open & close animation
+ *
+ * @example
+ * const { open, setOpen, ref, subRef, openDropdown, closeDropdown } = useContextDropdown();
+ */
+export function useContextDropdown() {
   const [open, setOpen] = useState(false);
 
   const subRef = useRef<HTMLDivElement>(null);
   const ref = useOutsideClick((isOutside) => {
-    if(isOutside){
+    if (isOutside) {
       closeDropdown()
-    } else {
-      openDropdown()
     }
   })
 
   const closeDropdown = () => {
-    subRef.current?.classList.remove("animate-popup")
-    subRef.current?.classList.add("animate-popup-close")
-    const handleClose = () => {
-      setOpen(false);
-      subRef.current?.removeEventListener('animationend', handleClose);
-    }
-    subRef.current?.addEventListener("animationend", handleClose)
+    requestAnimationFrame(() => {
+      subRef.current?.classList.add("animate-popup-close")
+      const handleClose = () => {
+        setOpen(false);
+        subRef.current?.removeEventListener('animationend', handleClose);
+      }
+      subRef.current?.addEventListener("animationend", handleClose)
+    })
   }
 
   const openDropdown = () => {
@@ -28,6 +36,7 @@ export function useContextDropdown(){
     requestAnimationFrame(() => {
       subRef.current?.classList.add("animate-popup")
       const handleClose = () => {
+        subRef.current?.classList.remove("animate-popup-close")
         subRef.current?.removeEventListener('animationend', handleClose);
       }
       subRef.current?.addEventListener("animationend", handleClose)
