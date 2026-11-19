@@ -46,9 +46,7 @@ interface SingleDatePickerProps {
   onChange?: (date: Date) => void;
 }
 
-interface DateRangePickerProps extends DatePickerProps {
-
-}
+interface DateRangePickerProps extends DatePickerProps {}
 
 interface MonthPickerProps {
   month: number;
@@ -307,6 +305,18 @@ function useCalendarCells(year: number, month: number) {
   }
 }
 
+/**
+ * SingleDatePicker is selectable date picker with single date.
+ *
+ * @example
+ * const [date, setDate] = useState(new Date())
+ * <SingleDatePicker 
+ *   date={date}
+ *   format="ddd, DD MMMM YYYY"
+ *   className="w-full"
+ *   onChange={(date) => setDate(date)}
+ * />
+ */
 function SingleDatePicker(props: SingleDatePickerProps) {
   const [month, setMonth] = useState<number>(CURR_MONTH);
   const [year, setYear] = useState<number>(CURR_YEAR);
@@ -319,29 +329,34 @@ function SingleDatePicker(props: SingleDatePickerProps) {
   const {
     ref,
     open,
-    setOpen,
+    openDropdown,
     closeDropdown,
     subRef: dropdownRef,
   } = useContextDropdown();
 
   const { refs, floatingStyles, context } = useFloating({
     open,
-    onOpenChange: setOpen,
+    onOpenChange: (isOpen) => !isOpen && closeDropdown(),
     whileElementsMounted: autoUpdate,
-    middleware: [offset(8), flip(), shift()]
-  })
-
-  const refinedFloatingStyles = useMemo(() => {
-    if (floatingStyles.transform) {
-      return { ...floatingStyles, transform: 'translate(0px, -304px)' };
-    } else return floatingStyles;
-  }, [floatingStyles])
+    middleware: [offset(5), flip(), shift()],
+  });
 
   const click = useClick(context);
-  const dismiss = useDismiss(context);
+  const dismiss = useDismiss(context, {
+    outsidePress: false,
+    bubbles: {
+      escapeKey: true
+    }
+  });
 
-  const { getFloatingProps } = useInteractions([click, dismiss]);
+  const { getReferenceProps, getFloatingProps } = useInteractions([click, dismiss]);
+  const mergerParentRefs = useMergedRef<HTMLDivElement>(refs.setReference, ref);
   const mergedRefs = useMergedRef<HTMLDivElement>(dropdownRef, refs.setFloating);
+
+  const onParentClick = (e: React.MouseEvent<HTMLButtonElement>) => {
+    e.preventDefault()
+    return open ? closeDropdown() : openDropdown()
+  }
 
   const onChangeMonth = (month: DropdownOptionValue) => {
     const MONTH = MONTHS.findIndex((item) => item.value === month.value);
@@ -361,13 +376,15 @@ function SingleDatePicker(props: SingleDatePickerProps) {
   return (
     <div ref={ref}>
       <div
-        ref={refs.setReference}
+        ref={mergerParentRefs}
         className={cn("w-[280px] flex flex-col gap-2 relative", props.className)}
+        {...getReferenceProps()}
       >
         <Button
           type="button"
           variant={"secondary"}
           className="w-full flex items-start justify-start rounded-[10px]"
+          onClick={onParentClick}
         >
           <div className="w-full flex items-center justify-end gap-2">
             <CalendarIcon width={18} height={18} />
@@ -379,10 +396,10 @@ function SingleDatePicker(props: SingleDatePickerProps) {
 
         {open ? (
           <div
-            {...getFloatingProps()}
             ref={mergedRefs}
-            style={refinedFloatingStyles}
+            style={floatingStyles}
             className={cn("w-[280px] rounded-[10px] bg-natural-gradient dark:bg-dark-natural-gradient border border-black/10 dark:border-dark-border shadow-primary origin-top-left absolute top-[45px] left-[0px] z-10", props.datePickerClassName)}
+            {...getFloatingProps()}
           >
             <div
               className="pt-[10px] px-[10px] border-b border-black/10 dark:border-dark-border"
@@ -425,8 +442,31 @@ function SingleDatePicker(props: SingleDatePickerProps) {
   )
 }
 
+/**
+ * DateRangePicker is selectable date picker with range from start to end date.
+ *
+ * @example
+ * const [startDate, setStartDate] = useState<Date | undefined>(undefined);
+ * const [endDate, setEndDate] = useState<Date | undefined>(undefined);
+ * <DatePicker 
+ *   dateRange
+ *   startDate={startDate}
+ *   endDate={endDate}
+ *   format="ddd, DD MMMM YYYY"
+ *   className="flex"
+ *   onRangeChange={(date: { startDate: Date | undefined, endDate: Date | undefined }) => {
+ *     console.log(date)
+ *   }}
+ * />
+ */
 function DateRangePicker(props: DateRangePickerProps) {
-  const { open, ref, subRef } = useContextDropdown();
+  const {
+    ref,
+    open,
+    openDropdown,
+    closeDropdown,
+    subRef: dropdownRef,
+  } = useContextDropdown();
 
   const [firstMonth, setFirstMonth] = useState<Date>(getCurrentDate());
   const [secondMonth, setSecondMonth] = useState<Date>(getNextDate());
@@ -437,6 +477,25 @@ function DateRangePicker(props: DateRangePickerProps) {
 
   const { cells: startCells } = useCalendarCells(firstMonth?.getFullYear(), firstMonth?.getMonth());
   const { cells: endCells } = useCalendarCells(secondMonth?.getFullYear(), secondMonth?.getMonth());
+
+  const { refs, floatingStyles, context } = useFloating({
+    open,
+    onOpenChange: (isOpen) => !isOpen && closeDropdown(),
+    whileElementsMounted: autoUpdate,
+    middleware: [offset(5), flip(), shift()],
+    placement: "top-start"
+  });
+
+  const click = useClick(context);
+  const dismiss = useDismiss(context);
+
+  const { getReferenceProps, getFloatingProps } = useInteractions([click, dismiss]);
+  const mergedParentRefs = useMergedRef<HTMLDivElement>(refs.setReference, ref);
+  const mergedRefs = useMergedRef<HTMLDivElement>(dropdownRef, refs.setFloating);
+
+  const onParentClick = () => {
+    return open ? closeDropdown() : openDropdown()
+  }
 
   const onThresholdChange = (date: Date) => {
     setThreshold(date);
@@ -504,8 +563,17 @@ function DateRangePicker(props: DateRangePickerProps) {
   }
 
   return (
-    <div ref={ref} className={cn("w-fit flex flex-col gap-2 relative", props.className)}>
-      <Button type="button" variant={"secondary"} className="w-fit flex items-center justify-between relative">
+    <div 
+      ref={mergedParentRefs} 
+      className={cn("w-fit flex flex-col gap-2 relative", props.className)}
+      {...getReferenceProps()}
+    >
+      <Button 
+        type="button" 
+        variant={"secondary"} 
+        className="w-fit flex items-center justify-between relative"
+        onClick={onParentClick}
+      >
         <div className="w-full flex items-center justify-end gap-2">
           <CalendarIcon width={18} height={18} />
           <div className="whitespace-nowrap">
@@ -533,7 +601,12 @@ function DateRangePicker(props: DateRangePickerProps) {
 
       {
         open && (
-          <div ref={subRef} className="w-[600px] rounded-[10px] bg-natural-gradient dark:bg-dark-natural-gradient border border-black/10 dark:border-dark-border shadow-primary origin-top-left absolute top-[46px]">
+          <div 
+            ref={mergedRefs} 
+            style={floatingStyles}
+            className="w-[600px] rounded-[10px] bg-natural-gradient dark:bg-dark-natural-gradient border border-black/10 dark:border-dark-border shadow-primary origin-top-left"
+            {...getFloatingProps()}
+          >
             <div className="flex items-start">
               <div>
                 <div className="py-[10px] pb-[0px] px-[20px] flex items-center justify-between">
@@ -636,6 +709,33 @@ function DateRangePicker(props: DateRangePickerProps) {
   )
 }
 
+/**
+ * DateRangePicker is selectable date picker with single or date range.
+ *
+ * @example
+ * // Single Date Picker
+ * const [date, setDate] = useState(new Date())
+ * <DatePicker 
+ *   date={date}
+ *   format="ddd, DD MMMM YYYY"
+ *   className="w-full"
+ *   onChange={(date) => setDate(date)}
+ * />
+ * 
+ * // Date Range Picker
+ * const [startDate, setStartDate] = useState<Date | undefined>(undefined);
+ * const [endDate, setEndDate] = useState<Date | undefined>(undefined);
+ * <DatePicker 
+ *   dateRange
+ *   startDate={date}
+ *   endDate={nextDt}
+ *   format="ddd, DD MMMM YYYY"
+ *   className="flex"
+ *   onRangeChange={(date: { startDate: Date | undefined, endDate: Date | undefined }) => {
+ *     console.log(date)
+ *   }}
+ * />
+ */
 export function DatePicker({ dateRange, ...props }: DatePickerProps) {
   if (dateRange) {
     return <DateRangePicker {...props} />

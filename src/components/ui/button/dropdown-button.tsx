@@ -55,8 +55,7 @@ export function DropdownButton({
 }: DropdownButtonProps) {
   const { 
     open, 
-    setOpen, 
-    ref, 
+    ref,
     subRef: dropdownRef, 
     openDropdown, 
     closeDropdown 
@@ -68,20 +67,15 @@ export function DropdownButton({
 
   const { refs, floatingStyles, context } = useFloating({
     open,
-    onOpenChange: setOpen,
+    onOpenChange: (isOpen) => !isOpen && closeDropdown(),
     whileElementsMounted: autoUpdate,
-    middleware: [offset(8), shift(), flip()]
-  })
+    middleware: [offset(5), shift(), flip()]
+  });
 
   const click = useClick(context);
-  const dismiss = useDismiss(context, {
-    outsidePress: false,
-    bubbles: {
-      escapeKey: true
-    },
-  })
+  const dismiss = useDismiss(context);
 
-  const { getFloatingProps } = useInteractions([click, dismiss]);
+  const { getReferenceProps, getFloatingProps } = useInteractions([click, dismiss]);
   const mergerParentRefs = useMergedRef<HTMLDivElement>(refs.setReference, ref);
   const mergedChildRefs = useMergedRef<HTMLDivElement>(dropdownRef, refs.setFloating)
 
@@ -91,8 +85,7 @@ export function DropdownButton({
     closeDropdown();
   }
 
-  const onParentClick = (e: React.MouseEvent<HTMLButtonElement>) => {
-    e.preventDefault()
+  const onParentClick = () => {
     return open ? closeDropdown() : openDropdown()
   }
 
@@ -100,6 +93,7 @@ export function DropdownButton({
     <div
       ref={mergerParentRefs}
       className={cn("flex flex-col gap-2 relative", props.className)}
+      {...getReferenceProps()}
     >
       <>
         {
