@@ -12,7 +12,7 @@ export function Avatar({
   ...props
 }: AvatarProps & AvatarDivProps){
   return (
-    <div style={{ width, height }} className="rounded-full overflow-hidden">
+    <div style={{ width, height }} className="rounded-full overflow-hidden object-contain">
       <img {...props} />
     </div>
   )
