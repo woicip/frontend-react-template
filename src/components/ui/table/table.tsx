@@ -1,4 +1,4 @@
-import type { ResponseMetaPagination } from '@/domain/response';
+import type { ResponseMetaPagination } from '@/types/response';
 import useQueryParams from '@/hooks/use-query-params';
 import { cn } from "@/utils/cn";
 import { ArrowDownIcon, ArrowUpDownIcon, ArrowUpIcon, ChevronLeftIcon, ChevronRightIcon, FileIcon } from "lucide-react";
