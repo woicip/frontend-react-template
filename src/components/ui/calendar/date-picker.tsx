@@ -148,6 +148,10 @@ function YearPicker(props: YearPickerProps) {
     closeDropdown();
   }
 
+  const onClickYear = () => {
+    open ? closeDropdown() : openDropdown()
+  }
+
   const YEARS = useMemo(() => {
     const range = 10;
     const offset = 1;
@@ -168,7 +172,7 @@ function YearPicker(props: YearPickerProps) {
     <div ref={ref} className="relative">
       <button
         type="button"
-        onClick={() => open ? closeDropdown : openDropdown}
+        onClick={onClickYear}
         className={cn("py-[4px] px-[8px] font-semibold text-text dark:text-dark-gray rounded-[6px] cursor-pointer transition-all hover:bg-black/5 hover:dark:bg-white/5", open && "bg-black/5 dark:bg-white/5")}
       >
         {props.year || "-"}
@@ -336,18 +340,17 @@ function SingleDatePicker(props: SingleDatePickerProps) {
 
   const { refs, floatingStyles, context } = useFloating({
     open,
-    onOpenChange: (isOpen) => !isOpen && closeDropdown(),
+    onOpenChange: (open, _, reason) => {
+      if(!open && (reason === "outside-press" || reason === "escape-key")) {
+        closeDropdown()
+      }
+    },
     whileElementsMounted: autoUpdate,
     middleware: [offset(5), flip(), shift()],
   });
 
   const click = useClick(context);
-  const dismiss = useDismiss(context, {
-    outsidePress: false,
-    bubbles: {
-      escapeKey: true
-    }
-  });
+  const dismiss = useDismiss(context,);
 
   const { getReferenceProps, getFloatingProps } = useInteractions([click, dismiss]);
   const mergerParentRefs = useMergedRef<HTMLDivElement>(refs.setReference, ref);
@@ -480,7 +483,11 @@ function DateRangePicker(props: DateRangePickerProps) {
 
   const { refs, floatingStyles, context } = useFloating({
     open,
-    onOpenChange: (isOpen) => !isOpen && closeDropdown(),
+    onOpenChange: (open, _, reason) => {
+      if (!open && (reason === "outside-press" || reason === "escape-key")) {
+        closeDropdown()
+      }
+    },
     whileElementsMounted: autoUpdate,
     middleware: [offset(5), flip(), shift()],
     placement: "top-start"
