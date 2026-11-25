@@ -10,7 +10,7 @@ export default function Index(){
   return (
     <div className="w-full flex items-start gap-10">
       <div className="flex flex-col gap-2">
-        <p>Single Datepicker</p>
+        <p>Datepicker</p>
         <DatePicker 
           date={date}
           format="ddd, DD MMMM YYYY"
