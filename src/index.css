@@ -214,8 +214,8 @@
   /* Alert Gradients */
   --background-image-alert-danger-gradient: linear-gradient(to bottom, #FFF9F9, #FFDEDE);
   --background-image-alert-success-gradient: linear-gradient(to bottom, #F9FFF9, #E5FFE5);
-  --background-image-alert-danger-dark-gradient: linear-gradient(to bottom, #4A1616, #281818);
-  --background-image-alert-success-dark-gradient: linear-gradient(to bottom, #124112, #0E250E);
+  --background-image-alert-danger-dark-gradient: linear-gradient(to bottom, #421313, #201313);
+  --background-image-alert-success-dark-gradient: linear-gradient(to bottom, #0e350e, #091809);
 
   font-family: 'Inter', system-ui, Avenir, Helvetica, Arial, sans-serif;
   color-scheme: light dark;
