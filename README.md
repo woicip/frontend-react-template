@@ -130,8 +130,8 @@ Ensure you have the following installed on your machine:
 Clone this repository and navigate into the project directory:
 
 ```bash
-git clone https://github.com/woicip/template-frontend-react-v1
-cd template-frontend-react-v1
+git clone https://github.com/woicip/frontend-react-template
+cd frontend-react-template
 ```
 
 Install all dependencies:
